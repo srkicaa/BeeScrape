@@ -237,6 +237,136 @@ if [ "$CONTACT_COUNT" -gt 0 ]; then
         --output-file raw_contact.csv || true
 fi
 
+# --- STEP 3b: JS-render retry for pages with email hints but no emails ---
+echo ""
+echo "=== Step 3b: Checking for JS-hidden emails ==="
+
+python3 - <<'PYTHON_JS_RETRY'
+import csv
+import json
+import re
+import sys
+
+csv.field_size_limit(sys.maxsize)
+
+EMAIL_REGEX = re.compile(r'[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}')
+
+# Phrases that suggest an email should be nearby
+EMAIL_HINTS = re.compile(
+    r'(per\s+mail|per\s+e-?mail|e-?mail\s*:|erreichen\s+uns|schreib\s+uns|write\s+to\s+us|email\s+us|get\s+in\s+touch|send\s+us)',
+    re.IGNORECASE
+)
+
+JUNK_DOMAINS = {
+    'example.com', 'example.org', 'example.net', 'test.com', 'test.de',
+    'domain.com', 'domain.de', 'email.com', 'sentry.io', 'wixpress.com',
+    'w3.org', 'schema.org', 'xmlns.com', 'purl.org', 'ogp.me',
+    'apple.com', 'google.com', 'wordpress.org', 'gravatar.com',
+    'yoursite.com', 'yourdomain.com', 'placeholder.com',
+}
+
+def has_real_email(text):
+    for m in EMAIL_REGEX.finditer(text):
+        email = m.group().lower()
+        domain = email.rsplit('@', 1)[-1]
+        if domain not in JUNK_DOMAINS:
+            return True
+    return False
+
+retry_urls = []
+
+try:
+    with open("raw_contact.csv", "r") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            url = row.get("input", "")
+            status = row.get("status_code", "")
+            if status != "200":
+                continue
+            body = row.get("body", "{}")
+            try:
+                data = json.loads(body)
+            except (json.JSONDecodeError, AttributeError):
+                continue
+
+            page_text = data.get("page_text", "")
+            mailto_links = data.get("mailto_links") or []
+            cf_emails = data.get("cf_emails") or []
+
+            # Page has no emails at all
+            if mailto_links or cf_emails:
+                continue
+            if has_real_email(page_text):
+                continue
+
+            # But page text hints that an email should exist
+            if EMAIL_HINTS.search(page_text):
+                retry_urls.append(url)
+                print(f"  Retry (JS): {url}")
+except FileNotFoundError:
+    pass
+
+# Also check homepage pages with hints but no emails
+try:
+    with open("raw_homepage.csv", "r") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            url = row.get("input", "")
+            status = row.get("status_code", "")
+            if status != "200":
+                continue
+            body = row.get("body", "{}")
+            try:
+                data = json.loads(body)
+            except (json.JSONDecodeError, AttributeError):
+                continue
+
+            page_text = data.get("page_text", "")
+            mailto_links = data.get("mailto_links") or []
+            cf_emails = data.get("cf_emails") or []
+
+            if mailto_links or cf_emails:
+                continue
+            if has_real_email(page_text):
+                continue
+
+            if EMAIL_HINTS.search(page_text):
+                if url not in retry_urls:
+                    retry_urls.append(url)
+                    print(f"  Retry (JS): {url}")
+except FileNotFoundError:
+    pass
+
+if retry_urls:
+    with open("js_retry_urls.csv", "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["url"])
+        for url in retry_urls:
+            writer.writerow([url])
+    print(f"\n{len(retry_urls)} page(s) to re-scrape with JS rendering (5 credits each)")
+else:
+    print("No JS-hidden email candidates found.")
+    # Create empty file so the merge step doesn't break
+    open("raw_js_retry.csv", "w").close()
+PYTHON_JS_RETRY
+
+JS_RETRY_COUNT=0
+if [ -f js_retry_urls.csv ]; then
+    JS_RETRY_COUNT=$(tail -n +2 js_retry_urls.csv | wc -l)
+fi
+
+if [ "$JS_RETRY_COUNT" -gt 0 ]; then
+    echo ""
+    scrapingbee scrape \
+        --input-file js_retry_urls.csv \
+        --input-column url \
+        --render-js true \
+        --extract-rules '{"mailto_links": {"selector": "a[href^=\"mailto:\"]", "type": "list", "output": "@href"}, "mailto_text": {"selector": "a[href^=\"mailto:\"]", "type": "list"}, "cf_emails": {"selector": "span.__cf_email__", "type": "list", "output": "@data-cfemail"}, "typo3_emails": {"selector": "a[data-mailto-token]", "type": "list", "output": "@data-mailto-token"}, "typo3_vectors": {"selector": "a[data-mailto-token]", "type": "list", "output": "@data-mailto-vector"}, "page_text": "body"}' \
+        --output-format csv \
+        --output-file raw_js_retry.csv || true
+    rm -f js_retry_urls.csv
+fi
+
 # --- STEP 4: Extract, filter, deduplicate ---
 echo ""
 echo "=== Results ==="
@@ -410,32 +540,33 @@ try:
 except FileNotFoundError:
     pass
 
-# --- Process contact page results ---
-try:
-    with open("raw_contact.csv", "r") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            url = row.get("input", "")
-            body = row.get("body", "{}")
-            status = row.get("status_code", "")
+# --- Process contact page results (including JS retry) ---
+for csv_file in ["raw_contact.csv", "raw_js_retry.csv"]:
+    try:
+        with open(csv_file, "r") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                url = row.get("input", "")
+                body = row.get("body", "{}")
+                status = row.get("status_code", "")
 
-            if status != "200":
-                continue
+                if status != "200":
+                    continue
 
-            url_domain = re.sub(r'^https?://', '', url).split('/')[0]
-            domain = url_to_source.get(url, url_domain)
+                url_domain = re.sub(r'^https?://', '', url).split('/')[0]
+                domain = url_to_source.get(url, url_domain)
 
-            if domain not in emails_by_domain:
-                emails_by_domain[domain] = set()
+                if domain not in emails_by_domain:
+                    emails_by_domain[domain] = set()
 
-            try:
-                data = json.loads(body)
-            except (json.JSONDecodeError, AttributeError):
-                data = None
+                try:
+                    data = json.loads(body)
+                except (json.JSONDecodeError, AttributeError):
+                    data = None
 
-            emails_by_domain[domain].update(extract_emails_from_row(data, body))
-except FileNotFoundError:
-    pass
+                emails_by_domain[domain].update(extract_emails_from_row(data, body))
+    except FileNotFoundError:
+        pass
 
 # --- Apply filtering and normalization ---
 filtered = {}
@@ -483,4 +614,4 @@ print(f"Saved to results_emails.csv")
 PYTHON_MERGE
 
 # Clean up intermediate files
-rm -f homepage_emails.json
+rm -f homepage_emails.json js_retry_urls.csv raw_js_retry.csv
