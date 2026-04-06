@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+usage_cache.json
+raw_homepage.csv
+raw_contact.csv

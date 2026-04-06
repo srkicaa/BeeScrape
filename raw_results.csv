@@ -1,0 +1,49 @@
+index,input,status_code,body,error
+1,https://ap-verlag.de,200,"{""emails"": null}",
+2,https://ap-verlag.de/impressum,200,"{""emails"": [""info(at)ap-verlag.de"", ""marketing(at)ap-verlag.de"", ""webmaster(at)ap-verlag.de""]}",
+3,https://ap-verlag.de/kontakt,200,"{""emails"": null}",
+4,https://ap-verlag.de/contact,200,"{""emails"": null}",
+5,https://ap-verlag.de/about,404,"{""emails"": []}",HTTP 404
+6,https://ap-verlag.de/ueber-uns,404,"{""emails"": null}",HTTP 404
+7,https://ap-verlag.de/imprint,404,"{""emails"": null}",HTTP 404
+8,https://ap-verlag.de/contact-us,404,"{""emails"": null}",HTTP 404
+9,https://austrianaut.at,200,"{""emails"": null}",
+10,https://austrianaut.at/impressum,200,"{""emails"": [""info@bo-mediaconsult.de""]}",
+11,https://austrianaut.at/kontakt,200,"{""emails"": null}",
+12,https://austrianaut.at/contact,200,"{""emails"": null}",
+13,https://austrianaut.at/about,200,"{""emails"": null}",
+14,https://austrianaut.at/ueber-uns,200,"{""emails"": null}",
+15,https://austrianaut.at/imprint,200,"{""emails"": null}",
+16,https://austrianaut.at/contact-us,200,"{""emails"": null}",
+17,https://brn-ag.de,200,"{""emails"": null}",
+18,https://brn-ag.de/impressum,200,"{""emails"": [""redaktion@brn-ag.de""]}",
+19,https://brn-ag.de/kontakt,200,"{""emails"": [""redaktion@brn-ag.de"", ""vorstand@brn-ag.de""]}",
+20,https://brn-ag.de/contact,404,"{""emails"": null}",HTTP 404
+21,https://brn-ag.de/about,404,"{""emails"": null}",HTTP 404
+22,https://brn-ag.de/ueber-uns,404,"{""emails"": null}",HTTP 404
+23,https://brn-ag.de/imprint,404,"{""emails"": null}",HTTP 404
+24,https://brn-ag.de/contact-us,404,"{""emails"": null}",HTTP 404
+25,https://freitag.de,200,"{""emails"": null}",
+26,https://freitag.de/impressum,200,"{""emails"": ""service@abo.freitag.de, verlag@freitag.de, vertrieb@freitag.de, johann.plank@freitag.de, katja.felber@freitag.de, alexander.kursawe@freitag.de, presse@freitag.de, leserbriefe@freitag.de, service@mein.freitag.de""}",
+27,https://freitag.de/kontakt,404,"{""emails"": null}",HTTP 404
+28,https://freitag.de/contact,404,"{""emails"": null}",HTTP 404
+29,https://freitag.de/about,404,"{""emails"": null}",HTTP 404
+30,https://freitag.de/ueber-uns,404,"{""emails"": null}",HTTP 404
+31,https://freitag.de/imprint,404,"{""emails"": null}",HTTP 404
+32,https://freitag.de/contact-us,404,"{""emails"": null}",HTTP 404
+33,https://newsflash24.de,200,"{""emails"": null}",
+34,https://newsflash24.de/impressum,200,"{""emails"": [""ecommerce@salesbutlers.com""]}",
+35,https://newsflash24.de/kontakt,404,"{""emails"": null}",HTTP 404
+36,https://newsflash24.de/contact,404,"Sorry, couldn't get the response from AI",HTTP 404
+37,https://newsflash24.de/about,404,"{""emails"": null}",HTTP 404
+38,https://newsflash24.de/ueber-uns,404,"{""emails"": null}",HTTP 404
+39,https://newsflash24.de/imprint,404,"{""emails"": null}",HTTP 404
+40,https://newsflash24.de/contact-us,404,"{""emails"": null}",HTTP 404
+41,https://nex24.news,200,"{""emails"": null}",
+42,https://nex24.news/impressum,200,"{""emails"": [""kontakt@nex24.news""]}",
+43,https://nex24.news/kontakt,200,"{""emails"": []}",
+44,https://nex24.news/contact,404,"{""emails"": null}",HTTP 404
+45,https://nex24.news/about,404,"Sorry, couldn't get the response from AI",HTTP 404
+46,https://nex24.news/ueber-uns,404,"{""emails"": null}",HTTP 404
+47,https://nex24.news/imprint,404,"{""emails"": null}",HTTP 404
+48,https://nex24.news/contact-us,404,"{""emails"": null}",HTTP 404

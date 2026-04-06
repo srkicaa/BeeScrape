@@ -1,0 +1,8 @@
+index,input,status_code,body,error
+1,https://ap-verlag.de/impressum,200,"{""emails"": [""info(at)ap-verlag.de"", ""marketing(at)ap-verlag.de"", ""webmaster(at)ap-verlag.de""]}",
+2,https://austrianaut.at/impressum,200,"{""emails"": [""info@bo-mediaconsult.de""]}",
+3,https://brn-ag.de/impressum,200,"{""emails"": [""redaktion@brn-ag.de""]}",
+4,https://freitag.de/impressum,200,"{""emails"": ""service@abo.freitag.de, verlag@freitag.de, vertrieb@freitag.de, johann.plank@freitag.de, katja.felber@freitag.de, alexander.kursawe@freitag.de, presse@freitag.de, leserbriefe@freitag.de, service@mein.freitag.de""}",
+5,https://newsflash24.de/impressum,200,"{""emails"": [""ecommerce@salesbutlers.com""]}",
+6,https://nex24.news/impressum,200,"{""emails"": [""kontakt@nex24.news""]}",
+7,https://njuuz.de/impressum,200,"{""emails"": [""media@itrium.de"", ""redaktion@njuuz.de"", ""redaktion @ njuuz .de ""]}",

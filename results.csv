@@ -1,0 +1,8 @@
+index,input,status_code,body,error
+1,https://ap-verlag.de,200,"{""emails"": null}",
+2,https://austrianaut.at,200,"{""emails"": null}",
+3,https://brn-ag.de,200,"{""emails"": null}",
+4,https://freitag.de,200,"{""emails"": []}",
+5,https://newsflash24.de,200,"{""emails"": null}",
+6,https://nex24.news,200,"{""emails"": null}",
+7,https://njuuz.de,200,"{""emails"": null}",

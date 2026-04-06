@@ -1,0 +1,9 @@
+index,input,status_code,body,error
+1,https://berlinpoche.de/impressum,200,"{""emails"": null}",
+2,https://berlinpoche.de/ueber-uns,200,"{""emails"": [[""email protected]""]]}",
+3,https://boyens-medien.de/impressum.html,200,"{""emails"": [""infoboyens-mediende"", ""infoboyens-mediende""]}",
+4,https://boyens-medien.de/kontakt.html,200,"{""emails"": null}",
+5,https://boyens-medien.de/kontakt/ansprechpartner-der-mediaberatung.html,200,"{""emails"": ""null""}",
+6,https://cannstatter-zeitung.de/impressum,200,"{""emails"": []}",
+7,https://cannstatter-zeitung.de/kontakt,200,"{""emails"": []}",
+8,https://diesachsen.de/allgemein/impressum,200,"{""emails"": ""redaktion@diesachsen.com, anzeigen@diesachsen.com, info@diesachsen.com""}",
